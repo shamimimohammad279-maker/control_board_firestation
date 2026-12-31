@@ -1,0 +1,10 @@
+<IfModule mod_mime.c>
+  AddType application/manifest+json .json
+  AddType image/svg+xml .svg
+</IfModule>
+
+<FilesMatch "^(sw\.js)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </IfModule>
+</FilesMatch>

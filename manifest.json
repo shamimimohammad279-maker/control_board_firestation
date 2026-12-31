@@ -1,0 +1,58 @@
+{
+  "name": "B.A Control Board - کنترل برد دستگاه تنفسی",
+  "short_name": "BA Board",
+  "description": "اپلیکیشن کنترل برد دستگاه تنفسی آتش‌نشانی با قابلیت کارکرد آنلاین و آفلاین",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f2937",
+  "theme_color": "#b91c1c",
+  "dir": "rtl",
+  "lang": "fa",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "شروع عملیات جدید",
+      "short_name": "برد جدید",
+      "description": "باز کردن کنترل برد دستگاه تنفسی",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
