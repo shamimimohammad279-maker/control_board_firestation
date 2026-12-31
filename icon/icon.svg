@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="90" fill="#b91c1c"/>
-  <rect x="46" y="46" width="420" height="420" rx="60" fill="#1f2937" stroke="#facc15" stroke-width="16"/>
-  <text x="256" y="250" text-anchor="middle" fill="#facc15" font-family="Arial, sans-serif" font-weight="bold" font-size="135">B.A</text>
-  <text x="256" y="345" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="58">BOARD</text>
-</svg>
