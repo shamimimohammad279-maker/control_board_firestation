@@ -1,0 +1,19 @@
+{
+  "name": "B.A Control Board - کنترل برد دستگاه تنفسی",
+  "short_name": "BA Board",
+  "description": "اپلیکیشن کنترل برد دستگاه تنفسی آتش‌نشانی با قابلیت کارکرد آنلاین و آفلاین",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f2937",
+  "theme_color": "#b91c1c",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

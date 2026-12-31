@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#b91c1c" />
+  <meta name="description" content="کنترل برد دیجیتال دستگاه تنفسی آتش‌نشانی (B.A Control Board) با قابلیت کارکرد آنلاین و آفلاین" />
+  <title>B.A Control Board | کنترل برد دستگاه تنفسی</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #e5e7eb;
+      --board: #ffffff;
+      --dark: #111827;
+      --slate: #374151;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --yellow: #facc15;
+      --yellow-dark: #ca8a04;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, "Vazirmatn", "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--dark);
+    }
+    .board-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--board);
+      border: 4px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    /* Header */
+    .top-bar {
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+    .clock-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #000;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 2px solid #4b5563;
+      font-family: monospace;
+      font-size: 1.2rem;
+      color: #4ade80;
+    }
+    .status-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .online { background: #16a34a; color: #fff; }
+    .offline { background: #ea580c; color: #fff; }
+
+    /* Meta Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      padding: 12px;
+      background: #f3f4f6;
+      border-bottom: 3px solid var(--border);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #374151;
+    }
+    .field input {
+      padding: 8px 10px;
+      border: 2px solid #9ca3af;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    /* Calculator */
+    .calc-panel {
+      background: #111827;
+      color: #f9fafb;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      border-bottom: 3px solid var(--border);
+    }
+    .calc-panel .field label { color: #d1d5db; }
+    .calc-panel input {
+      background: #1f2937;
+      color: #fff;
+      border-color: #4b5563;
+    }
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.85rem;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-warning { background: #f59e0b; color: #111; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #4b5563; color: #fff; }
+    .calc-result {
+      background: #064e3b;
+      color: #a7f3d0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: bold;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #e5e7eb;
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    th {
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      border: 1px solid #374151;
+    }
+    td {
+      border: 1px solid #9ca3af;
+      padding: 6px;
+      vertical-align: middle;
+    }
+    tr.standard-row td.tally-cell {
+      background: var(--yellow);
+      border-left: 3px solid var(--yellow-dark);
+    }
+    tr.emergency-row td {
+      background: #fee2e2;
+    }
+    tr.emergency-row td.tally-cell {
+      background: var(--red);
+      color: #fff;
+    }
+    tr.emergency-row input {
+      background: #fff;
+    }
+    tr.alarm-active {
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { background-color: #fee2e2; }
+      50% { background-color: #ef4444; color: #fff; }
+    }
+    td input {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+    .timer-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .timer-warn { background: #f59e0b; color: #111; }
+    .timer-crit { background: #dc2626; color: #fff; }
+    .row-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+    .footer-note {
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      background: #f9fafb;
+      color: #4b5563;
+      text-align: center;
+      border-top: 2px solid var(--border);
+    }
+    @media print {
+      .toolbar, .calc-panel, .row-actions, .status-badge { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .board-container { box-shadow: none; border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board-container">
+    <div class="top-bar">
+      <div>
+        <h1>B.A. CONTROL BOARD | کنترل برد دستگاه تنفسی آتش‌نشانی</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="networkStatus" class="status-badge online">آنلاین</span>
+        <div class="clock-box" id="liveClock">00:00:00</div>
+      </div>
+    </div>
+
+    <!-- Header Meta -->
+    <div class="meta-grid">
+      <div class="field">
+        <label>مسئول کنترل برد (ENTRY CONTROL OFFICER)</label>
+        <input type="text" id="metaOfficer" placeholder="نام و نام خانوادگی" />
+      </div>
+      <div class="field">
+        <label>مرحله عملیات (STAGE)</label>
+        <input type="text" id="metaStage" placeholder="مثلاً: مرحله ۱ یا ۲" />
+      </div>
+      <div class="field">
+        <label>محل کار نیرو (LOCATION)</label>
+        <input type="text" id="metaLocation" placeholder="مثلاً: پشت بام" />
+      </div>
+      <div class="field">
+        <label>نقطه کنترل ورود / محل حریق (ENTRY CONTROL POINT NO)</label>
+        <input type="text" id="metaPoint" placeholder="مثلاً: ای-۳" />
+      </div>
+    </div>
+
+    <!-- 6.8L Calculator -->
+    <div class="calc-panel">
+      <div class="field">
+        <label>فشار سیلندر 6.8 لیتر (بار)</label>
+        <input type="number" id="calcBar" value="300" min="50" max="350" />
+      </div>
+      <div class="field">
+        <label>مصرف هوا (لیتر/دقیقه)</label>
+        <input type="number" id="calcRate" value="40" min="20" max="100" />
+      </div>
+      <div class="field">
+        <label>زمان ورود (HH:MM)</label>
+        <input type="time" id="calcEntry" />
+      </div>
+      <button class="btn btn-primary" onclick="calculateDuration()">محاسبه زمان سوت</button>
+      <div class="calc-result" id="calcOutput">آماده محاسبه</div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <button class="btn btn-success" onclick="exportCSV()">خروجی اکسل (CSV)</button>
+      <button class="btn btn-secondary" onclick="window.print()">چاپ برد</button>
+      <button class="btn btn-warning" onclick="testWhistle()">تست آژیر سوت</button>
+      <button class="btn btn-danger" onclick="resetBoard()">پاک کردن کل اطلاعات برد</button>
+      <button class="btn btn-primary" id="installBtn" style="display:none;">نصب اپ (PWA)</button>
+    </div>
+
+    <!-- Main Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45px;">#</th>
+            <th style="width:210px;">تالی / مشخصات نیرو و فشار (IDENTIFICATION)</th>
+            <th style="width:160px;">زمان سوت (TIME OF WHISTLE)</th>
+            <th style="width:190px;">محل تیم (LOCATION OF TEAM)</th>
+            <th>ملاحظات / زمان باقی‌مانده (REMARKS)</th>
+            <th style="width:120px;">عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      تمام اطلاعات به صورت خودکار در حافظه دستگاه (Offline LocalStorage) ذخیره می‌شود. حتی با قطع اینترنت و بستن مرورگر، داده‌ها حفظ می‌گردند.
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_STANDARD = 10;
+    const TOTAL_EMERGENCY = 2;
+    const STORAGE_KEY = 'ba_control_board_v1';
+    let rows = [];
+    let audioCtx = null;
+    let deferredPrompt = null;
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
+      });
+    }
+
+    // Install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      btn.style.display = 'inline-block';
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        btn.style.display = 'none';
+      };
+    });
+
+    // Online/Offline status
+    function updateNetworkStatus() {
+      const el = document.getElementById('networkStatus');
+      if (navigator.onLine) {
+        el.textContent = 'آنلاین';
+        el.className = 'status-badge online';
+      } else {
+        el.textContent = 'آفلاین (ذخیره محلی)';
+        el.className = 'status-badge offline';
+      }
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+
+    // Audio whistle alert
+    function testWhistle() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(2400, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    function createEmptyRow(idx, isEmergency) {
+      return {
+        id: idx,
+        isEmergency,
+        name: '',
+        bar: '',
+        whistleTime: '',
+        location: '',
+        remarks: '',
+        targetTimestamp: null,
+        alarmPlayed: false
+      };
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          document.getElementById('metaOfficer').value = parsed.meta?.officer || '';
+          document.getElementById('metaStage').value = parsed.meta?.stage || '';
+          document.getElementById('metaLocation').value = parsed.meta?.location || '';
+          document.getElementById('metaPoint').value = parsed.meta?.point || '';
+          rows = parsed.rows || [];
+        } catch (e) {}
+      }
+      if (!rows.length) {
+        for (let i = 1; i <= TOTAL_STANDARD; i++) rows.push(createEmptyRow(i, false));
+        for (let i = 1; i <= TOTAL_EMERGENCY; i++) rows.push(createEmptyRow(TOTAL_STANDARD + i, true));
+      }
+    }
+
+    function saveData() {
+      const payload = {
+        meta: {
+          officer: document.getElementById('metaOfficer').value,
+          stage: document.getElementById('metaStage').value,
+          location: document.getElementById('metaLocation').value,
+          point: document.getElementById('metaPoint').value
+        },
+        rows
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    ['metaOfficer', 'metaStage', 'metaLocation', 'metaPoint'].forEach(id => {
+      document.getElementById(id).addEventListener('input', saveData);
+    });
+
+    function calculateDuration() {
+      const bar = parseFloat(document.getElementById('calcBar').value) || 300;
+      const rate = parseFloat(document.getElementById('calcRate').value) || 40;
+      const volume = 6.8;
+      // Reserve whistle at ~50 bar
+      const usableBar = Math.max(0, bar - 50);
+      const totalMins = Math.floor((usableBar * volume) / rate);
+      const entryStr = document.getElementById('calcEntry').value;
+      let whistleStr = '';
+      if (entryStr) {
+        const [h, m] = entryStr.split(':').map(Number);
+        const dt = new Date();
+        dt.setHours(h, m + totalMins, 0, 0);
+        whistleStr = dt.toTimeString().slice(0, 5);
+      } else {
+        const dt = new Date(Date.now() + totalMins * 60000);
+        whistleStr = dt.toTimeString().slice(0, 5);
+      }
+      document.getElementById('calcOutput').textContent = `مدت مفید: ${totalMins} دقیقه | ساعت سوت: ${whistleStr}`;
+    }
+
+    function startTimerFromWhistle(index) {
+      const row = rows[index];
+      if (!row.whistleTime) {
+        alert('لطفاً ابتدا زمان سوت (مثلاً 14:30) را وارد کنید.');
+        return;
+      }
+      const [h, m] = row.whistleTime.split(':').map(Number);
+      const target = new Date();
+      target.setHours(h, m, 0, 0);
+      if (target.getTime() < Date.now() - 12 * 3600 * 1000) {
+        target.setDate(target.getDate() + 1);
+      }
+      row.targetTimestamp = target.getTime();
+      row.alarmPlayed = false;
+      saveData();
+      renderTable();
+    }
+
+    function clearRow(index) {
+      const isEm = rows[index].isEmergency;
+      rows[index] = createEmptyRow(rows[index].id, isEm);
+      saveData();
+      renderTable();
+    }
+
+    function resetBoard() {
+      if (!confirm('آیا از پاک کردن کامل اطلاعات کنترل برد مطمئن هستید؟')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('metaOfficer').value = '';
+      document.getElementById('metaStage').value = '';
+      document.getElementById('metaLocation').value = '';
+      document.getElementById('metaPoint').value = '';
+      rows = [];
+      for (let i = 1; i <= TOTAL_STANDARD; i++) rows.push(createEmptyRow(i, false));
+      for (let i = 1; i <= TOTAL_EMERGENCY; i++) rows.push(createEmptyRow(TOTAL_STANDARD + i, true));
+      saveData();
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('boardBody');
+      tbody.innerHTML = '';
+      rows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.id = `row-${idx}`;
+        tr.className = row.isEmergency ? 'emergency-row' : 'standard-row';
+
+        tr.innerHTML = `
+          <td style="text-align:center;font-weight:bold;">${row.isEmergency ? 'اضطرار' : row.id}</td>
+          <td class="tally-cell">
+            <input type="text" placeholder="نام / کد نیرو" value="${row.name}" oninput="rows[${idx}].name=this.value;saveData()" style="margin-bottom:4px;" />
+            <input type="number" placeholder="فشار (بار)" value="${row.bar}" oninput="rows[${idx}].bar=this.value;saveData()" />
+          </td>
+          <td>
+            <input type="time" value="${row.whistleTime}" onchange="rows[${idx}].whistleTime=this.value;saveData()" />
+            <div style="text-align:center;">
+              <span class="timer-badge" id="timer-${idx}">--:--</span>
+            </div>
+          </td>
+          <td>
+            <input type="text" placeholder="محل تیم" value="${row.location}" oninput="rows[${idx}].location=this.value;saveData()" />
+          </td>
+          <td>
+            <input type="text" placeholder="توضیحات (مثلاً ۴۷ دقیقه)" value="${row.remarks}" oninput="rows[${idx}].remarks=this.value;saveData()" />
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" onclick="startTimerFromWhistle(${idx})">شروع تایمر</button>
+              <button class="btn btn-danger btn-sm" onclick="clearRow(${idx})">پاک</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      const header = ['ردیف', 'نوع', 'نام/کد نیرو', 'فشار (بار)', 'زمان سوت', 'محل تیم', 'ملاحظات'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        lines.push([
+          r.id,
+          r.isEmergency ? 'اضطراری' : 'عادی',
+          `"${(r.name || '').replace(/"/g, '""')}"`,
+          r.bar || '',
+          r.whistleTime || '',
+          `"${(r.location || '').replace(/"/g, '""')}"`,
+          `"${(r.remarks || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BA_Control_Board_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function tick() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 8);
+      rows.forEach((row, idx) => {
+        const badge = document.getElementById(`timer-${idx}`);
+        const tr = document.getElementById(`row-${idx}`);
+        if (!badge || !tr) return;
+        if (!row.targetTimestamp) {
+          badge.textContent = '--:--';
+          badge.className = 'timer-badge';
+          tr.classList.remove('alarm-active');
+          return;
+        }
+        const diffSec = Math.floor((row.targetTimestamp - now.getTime()) / 1000);
+        if (diffSec <= 0) {
+          badge.textContent = 'سوت! ' + Math.abs(Math.floor(diffSec / 60)) + 'm';
+          badge.className = 'timer-badge timer-crit';
+          tr.classList.add('alarm-active');
+          if (!row.alarmPlayed) {
+            row.alarmPlayed = true;
+            saveData();
+            testWhistle();
+          }
+        } else {
+          const m = Math.floor(diffSec / 60);
+          const s = diffSec % 60;
+          badge.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+          if (m < 5) {
+            badge.className = 'timer-badge timer-warn';
+          } else {
+            badge.className = 'timer-badge';
+          }
+          tr.classList.remove('alarm-active');
+        }
+      });
+    }
+
+    loadData();
+    renderTable();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
